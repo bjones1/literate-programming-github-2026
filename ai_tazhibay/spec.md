@@ -48,15 +48,15 @@ Inputs and outputs are Python literals.
 | 3 | `"Мен қазақпын. Мен студентпін!"` | `[('мен', 2), ('студентпін', 1), ('қазақпын', 1)]` | Kazakh, code point order (`с` U+0441 < `қ` U+049B) |
 | 4 | `"Привет, привет, мир"` | `[('привет', 2), ('мир', 1)]` | Russian, punctuation |
 | 5 | `"ёлка елка"` | `[('елка', 1), ('ёлка', 1)]` | `ё` is not `е` |
-| 6 | `"don't don’t 'quoted'"` | `[("don't", 2), ('quoted', 1)]` | apostrophes |
+| 6 | `"don't don\u2019t 'quoted'"` | `[("don't", 2), ('quoted', 1)]` | apostrophes |
 | 7 | `"well-known"` | `[('known', 1), ('well', 1)]` | hyphen splits |
 | 8 | `"abc123def x_y"` | `[('abc', 1), ('def', 1), ('x', 1), ('y', 1)]` | digits and `_` split |
-| 9 | `"é é"` | `[('é', 2)]` | NFC joins `e` + U+0301 into U+00E9 |
+| 9 | `"e\u0301 \u00e9"` | `[('\u00e9', 2)]` | NFC joins `e` + U+0301 into U+00E9 |
 | 10 | `"a b c d e f g h i j k"` | `[('a', 1), ('b', 1), ('c', 1), ('d', 1), ('e', 1), ('f', 1), ('g', 1), ('h', 1), ('i', 1), ('j', 1)]` | limit of 10 |
 | 11 | `"k k a b c d e f g h i j"` | `[('k', 2), ('a', 1), ('b', 1), ('c', 1), ('d', 1), ('e', 1), ('f', 1), ('g', 1), ('h', 1), ('i', 1)]` | count beats alphabet |
 | 12 | `"ҚАЗАҚ қазақ Қазақ"` | `[('қазақ', 3)]` | Kazakh upper/lower case |
 | 13 | `"Straße STRASSE"` | `[('strasse', 1), ('straße', 1)]` | `.lower()`, not `.casefold()` |
-| 14 | `"aʼb a'b"` | `[("a'b", 1), ('aʼb', 1)]` | U+02BC is a letter (`Lm`), not an apostrophe |
+| 14 | `"a\u02bcb a'b"` | `[("a'b", 1), ('a\u02bcb', 1)]` | U+02BC is a letter (`Lm`), not an apostrophe |
 | 15 | `""` | `[]` | empty text |
 | 16 | `"123 ... !!!"` | `[]` | no words |
 | 17 | `None` | raises `TypeError` | wrong type |
