@@ -2,30 +2,46 @@
 
 ## Setup
 
-- LLM: Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code (desktop app), default effort.
+- LLM: Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code (desktop app), medium effort, in a new session opened in the `ai_tazhibay` folder.
 - Prompt: `Review spec.md`
+- The session also received a short note that it was reviewing a student's spec for a course homework and should give the review as its final message without editing any file.
 - Strikethrough marks output that I judged incorrect or irrelevant.
 
 ## Review history
 
 | Round | Findings | Main changes made |
 |---|---|---|
-| 1 | 7 | Examples 10–11 written as exact lists; named `str.lower()` (not `casefold()`) with a `ß` example; added a Kazakh capital-letter example; removed the locale sentence. |
-| 2 | 5 | Example 9 written with `\u` escapes instead of an invisible combining mark; named the file `top_words.py`; renumbered the examples; added an example for U+02BC. |
-| 3 | 1 | None needed (the last review, below). |
+| 1–3 | 7, 5, 1 | Written by Claude in the same chat that wrote the spec, not by running the prompt above in a new session. Round 2 claimed to write example 9 with `\u` escapes, but the escapes were decoded back into the characters, so the change was never made. |
+| 4 | 2 | First review in a new session with the prompt above. It found that invisible error: examples 9 and 14 (and 6) were rewritten with visible `\u` escapes. |
+| 5 | 3 | None needed (the last review, below). |
 
-## Output of the last review (round 3)
+## Output of the last review (round 5)
 
-I checked all 18 examples by hand against the algorithm: steps 1–5 give each expected output, including the code point orders the examples rely on (`с` U+0441 < `қ` U+049B, `е` U+0435 < `ё` U+0451, `'` U+0027 < `ʼ` U+02BC, `s` U+0073 < `ß` U+00DF). The interface, the definitions, and the algorithm agree with each other, and the five steps determine one result for every input, so two implementations that follow the spec cannot return different lists.
+> I found nothing that must change. I checked all 18 examples by hand because this machine has no Python interpreter, so I could not run them. Each one comes out of steps 1–5 exactly as written. No files were created, edited or committed.
+>
+> # Review of spec.md
+>
+> The interface, the definitions and the algorithm agree with each other. Each step gives exactly one result for any input. That includes the cases the examples rely on:
+>
+> - Code point order: `с` U+0441 < `қ` U+049B, `е` U+0435 < `ё` U+0451, `'` U+0027 < `ʼ` U+02BC, and `s` U+0073 < `ß` U+00DF.
+> - An apostrophe at the start or end of a word (`'quoted'`) is dropped.
+> - NFC joins `e` and U+0301 into one character before splitting.
+> - `.lower()` is applied, not `.casefold()`.
+>
+> So two implementations that follow the spec on the same Python version will return the same list.
+>
+> **Must fix:** none.
+>
+> **Should fix:** none.
+>
+> **Minor**
+>
+> 1. **"Not covered" can be misread.** "Any algorithm that gives these results is acceptable" could mean that matching the 18 examples is enough. Something like "any algorithm that gives the same result as steps 1–5 for every input" would close that gap.
+>
+> 2. **No example shows a mark staying inside a word.** The only mark example is 9, and there NFC removes the mark by joining it with the letter. So the rule "continues while the next character is a letter or a mark" is never tested. The case does come up in the target languages: Russian stress marks have no precomposed form. For example, `"му́ка мука"` → `[('мука', 1), ('му́ка', 1)]` keeps U+0301 inside the word. The two words count separately, and `мука` sorts first because `к` U+043A < U+0301.
+>
+> 3. **Step 2 could name the failed apostrophe.** The list of characters that end a word could mention "an apostrophe that does not meet the condition above". It is already covered by "other punctuation" and the "never starts or ends with an apostrophe" sentence, so this only helps a quick reader.
 
-**Must fix:** none.
+## My notes
 
-**Should fix:** none.
-
-**Minor**
-
-1. ~~Step 1: `str.lower()` turns the Turkish capital `İ` (U+0130) into two characters, `i` + U+0307. The spec defines this result, but no example shows it. Add an example such as `"İstanbul"` → `[('i̇stanbul', 1)]`.~~
-
-## My notes on the struck-out item
-
-- 1: Rule 1 already defines the result exactly, so the item does not affect correctness. Turkish is not one of the three languages the spec targets (English, Russian, Kazakh), so an extra example would only make the spec longer.
+The three minor findings are correct but optional, and I left the spec as it is. No finding was struck out.
