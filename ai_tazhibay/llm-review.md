@@ -38,7 +38,7 @@
 >
 > 1. **"Not covered" can be misread.** "Any algorithm that gives these results is acceptable" could mean that matching the 18 examples is enough. Something like "any algorithm that gives the same result as steps 1–5 for every input" would close that gap.
 >
-> 2. **No example shows a mark staying inside a word.** The only mark example is 9, and there NFC removes the mark by joining it with the letter. So the rule "continues while the next character is a letter or a mark" is never tested. The case does come up in the target languages: Russian stress marks have no precomposed form. For example, `"му́ка мука"` → `[('мука', 1), ('му́ка', 1)]` keeps U+0301 inside the word. The two words count separately, and `мука` sorts first because `к` U+043A < U+0301.
+> 2. **No example shows a mark staying inside a word.** The only mark example is 9, and there NFC removes the mark by joining it with the letter. So the rule "continues while the next character is a letter or a mark" is never tested. The case does come up in the target languages: Russian stress marks have no precomposed form. For example, `"му\u0301ка мука"` → `[('мука', 1), ('му\u0301ка', 1)]` keeps U+0301 inside the word. The two words count separately, and `мука` sorts first because `к` U+043A < U+0301.
 >
 > 3. **Step 2 could name the failed apostrophe.** The list of characters that end a word could mention "an apostrophe that does not meet the condition above". It is already covered by "other punctuation" and the "never starts or ends with an apostrophe" sentence, so this only helps a quick reader.
 
