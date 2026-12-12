@@ -26,7 +26,7 @@ To prevent cross-delimiter interference without misclassifying literal braces in
 
 * [Pull request](https://github.com/bjones1/htmd/pull/20)
 * File: docs/yaml-metadata-spec.md
-* Line number(s) in the modified file: 78-99
+* Line number(s) in the modified file: 79-99
 * Table entry from the associated spec review round:
 
 | Round | Findings | Main changes made |
