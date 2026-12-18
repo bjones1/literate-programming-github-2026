@@ -2,7 +2,7 @@ Daniil Kaimekin - written defense
 =================================
 
 * Name: Daniil Kaimekin
-* GitHub userid: dkaimekinmasters
+* GitHub userid: dkaimekinmasters / dkaimekin
 * Project 1: pulldown-cmark / htmd demo 2
 * Project 2: Project group creation tool (team Project Group Creation Tool 2)
 
@@ -104,3 +104,7 @@ is not always the actual size: 13 students with *k* = 7 form one group of 13. We
 kept the rule and renamed the option "Minimum group size", because rounding the
 number of groups up instead could create groups smaller than the organizer asked
 for.
+
+Note: 
+dkaimekin - personal github account, which had been used to edit code and push to remote. 
+dkaimekinmasters - university-related account, tied to the university email. Owns the repository and creates pull requests.
