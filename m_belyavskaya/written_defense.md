@@ -47,7 +47,7 @@ Design decision 2
 
 * File: `server/src/processing/cache-spec.md`
 
-* Line number(s) in the modified file: 326-370
+* Line number(s) in the modified file: 300-318, 365-372
 
 * Table entry from the associated spec review round:
 
@@ -55,24 +55,23 @@ Design decision 2
   | ----- | -------- | ----------------- |
   | 3     | 12       | Separate `<filetoc>` dependents dropped in favor of the existing set, removing contradictions with the rest of `cache-spec.md`; unwrapped paragraphs become a marked `<div>` so dehydration restores them exactly; outline keeps ids as written and the reading of id states is stated honestly; walk order, per-position outlines, and a TinyMCE test added. |
 
-Summary: Keep `<filetoc>` inline in Markdown-authored paragraphs, but hydrate
-that special-case paragraph into a marked `cc-filetoc-paragraph` `<div>` so the
-generated `<ul>` is valid and dehydration can restore the original `<p>`.
+Summary: Keep `<filetoc>` as an inline element (like `<xref>`) and place the
+generated outline in a separate `cc-filetoc-items` `<div>` after the paragraph,
+instead of making `<filetoc>` a block element.
 
-Analysis: This decision is in the Block placement subsection, which I reviewed
+Analysis: This decision relates to the Block placement subsection that I reviewed
 for the Project 2 draft (3 LLM review rounds; my rounds produced no direct Block
 placement edit because the findings were outside that subsection or required a
-team decision). The consequential team decision was to make the paragraph round
-trip explicit. In instructor review on PR #177, Dr. Jones also noted that making
-`<filetoc>` a block element would simplify placement, which confirmed the
-tradeoff.
+team decision). In instructor review on PR #177, Dr. Jones noted that making
+`<filetoc>` a block element would simplify placement. The team still kept
+`<filetoc>` inline because it is authored like `<xref>` and naturally appears in
+a Markdown paragraph; the generated list is inserted as a separate
+`<div class="cc-filetoc-items" contenteditable="false">` after the `<filetoc>`'s
+paragraph, and that div is treated as generated.
 
-We kept the inline/paragraph-origin model because CommonMark treats a line
-containing only `<filetoc ref="id"></filetoc>` as inline HTML (type 7 does not
-apply), so Markdown authors naturally get a `<filetoc>` inside a `<p>`. The
-problem is that a `<ul>` cannot live inside a `<p>`: the Client/browser parser
-closes the paragraph and moves the list out, corrupting the next save.
-Converting only that special-case `<p>` into a marked
-`<div class="cc-filetoc-paragraph" contenteditable="false">` (and back on
-dehydration) preserves the source round trip, limits the transform to a
-detectable case, and avoids fighting the CommonMark input shape.
+I chose this approach over making `<filetoc>` a block element because the block
+form would conflict with how Markdown/CommonMark authors write the tag in a
+paragraph and would change the source shape. The tradeoff is extra placement
+complexity, but it keeps the authored element simple (`<filetoc ref="id">`),
+keeps rendering behavior close to `<xref>`, and makes cleanup explicit by
+treating `cc-filetoc-items` as generated content.
