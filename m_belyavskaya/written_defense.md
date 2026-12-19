@@ -2,43 +2,46 @@
 
 * Name: Maria Belyavskaya
 * GitHub userid: m4yb3konig
-* Project 1: htmd — fuzzing specification (`htmd-fuzzer-3`)
-* Project 2: CodeChat Editor — Filetocs (`<filetoc>` support)
+* Project 1: htmd fuzzing specification (`htmd-fuzzer-3`)
+* Project 2: CodeChat Editor Filetocs (`<filetoc>` support)
 
 Design decision 1
 -----------------
 
-* [Pull request](https://github.com/baisangur1/htmd/pull/1)
+* [Pull request](https://github.com/bjones1/htmd/pull/16)
 
 * File: `fuzzer/fuzzer-spec.md`
 
-* Line number(s) in the modified file: 313-321
+* Line number(s) in the modified file: 313-317
 
 * Table entry from the associated spec review round:
 
   | Round | Findings | Main changes made |
   | ----- | -------- | ----------------- |
-  | 2     | 0        | Clarified generator/seed behavior after spec refinement: HTML seeds are for `convert` and `round_trip` only, while `round_trip_structured` reads bytes as generator choices (not HTML seeds). |
+  | 2 | 10 | All eight findings and two notes accepted and applied: the document-level tags, the span classification, the placement rationale, the HTML-seed targeting, the duplicate headings, the target-state note, the `@` removal, and the turndown extraction, plus two further notes. |
 
-Summary: Keep HTML corpus seeds separate from structured-generator input by
-making `round_trip_structured` consume bytes as generator choices, not HTML
-seeds.
+Summary: HTML seeds go to `convert` and `round_trip` only.
 
-Analysis: The fuzzing spec defines two ways to obtain HTML: raw/seed inputs for
-`convert` and `round_trip`, and a structured generator for
-`round_trip_structured`. During my spec refinement rounds (R1/R2 on
-`fuzzer/fuzzer-spec.md`), this boundary had to be explicit. If the same corpus
-bytes were interpreted as both literal HTML and generator choices, failures would
-be hard to reproduce and coverage would be misleading. The spec now states that
-every seed starts with the 13-byte option prefix, HTML seeds come from the
-listed sources for `convert`/`round_trip`, and `round_trip_structured` gets none
-of those HTML seeds because it interprets bytes as generator choices.
+Analysis: The fuzzer has three targets. `convert` and `round_trip` take the
+bytes after the 13-byte option prefix as HTML. `round_trip_structured`, which I
+implemented, takes them as the choices of a generator which builds the HTML. The
+spec listed the HTML seeds (the tables of `translation_approach.md`, the
+turndown cases, a saved page) and said that `fuzz/seeds/<target>/` holds the
+seed corpus of each target, so it read as if the structured target had HTML
+seeds too. Round 2 of my review of the final spec reported this, and I added the
+sentence on lines 315-317: the HTML seeds are for `convert` and `round_trip`,
+and the structured target gets none of them.
 
-I chose to separate the input kinds by contract instead of using one universal
-corpus format. A universal format would look simpler, but it would mix two
-incompatible meanings of the same bytes and create false confidence in
-structured-target coverage. The explicit separation keeps each target
-deterministic and makes review/build results reproducible.
+The alternative was one corpus for all three targets, which is less to describe
+and to generate. I rejected it because the same bytes would have two meanings.
+Given to the structured target, the seed `<p>a</p>` is a list of generator
+choices, and the HTML built from it has nothing to do with a paragraph. The
+corpus would then look as if the structured target covered the tables of
+`translation_approach.md`, which it would not. The cost is that the structured
+target starts from an empty corpus and depends on the generator alone for
+well-formed input. A failure it finds is reported as the generated HTML, and
+when the fault is in the fuzzer, that HTML becomes a seed of `round_trip`
+(Triage, case 1).
 
 Design decision 2
 -----------------
@@ -47,31 +50,32 @@ Design decision 2
 
 * File: `server/src/processing/cache-spec.md`
 
-* Line number(s) in the modified file: 300-318, 365-372
+* Line number(s) in the modified file: 338-339, 355-365
 
 * Table entry from the associated spec review round:
 
   | Round | Findings | Main changes made |
   | ----- | -------- | ----------------- |
-  | 3     | 12       | Separate `<filetoc>` dependents dropped in favor of the existing set, removing contradictions with the rest of `cache-spec.md`; unwrapped paragraphs become a marked `<div>` so dehydration restores them exactly; outline keeps ids as written and the reading of id states is stated honestly; walk order, per-position outlines, and a TinyMCE test added. |
+  | 3     | 3        | Found that the rule for dehydrating a missing `ref` contradicted itself, now fixed by requirement 4 (a missing `ref` stays missing); the duplicate-id staleness finding was resolved by the team's later change to links, and the missing-implementation finding doesn't apply to a draft. |
 
-Summary: Keep `<filetoc>` as an inline element (like `<xref>`) and place the
-generated outline in a separate `cc-filetoc-items` `<div>` after the paragraph,
-instead of making `<filetoc>` a block element.
+Summary: A list item is a link or plain text by the source of its own file.
 
-Analysis: This decision relates to the Block placement subsection that I reviewed
-for the Project 2 draft (3 LLM review rounds; my rounds produced no direct Block
-placement edit because the findings were outside that subsection or required a
-team decision). In instructor review on PR #177, Dr. Jones noted that making
-`<filetoc>` a block element would simplify placement. The team still kept
-`<filetoc>` inline because it is authored like `<xref>` and naturally appears in
-a Markdown paragraph; the generated list is inserted as a separate
-`<div class="cc-filetoc-items" contenteditable="false">` after the `<filetoc>`'s
-paragraph, and that div is treated as generated.
+Analysis: Each item of a `<filetoc>` list is a link to a heading, or plain text.
+In the draft, hydration read the `IdState` of each listed id to decide this, and
+an id's state depends on every file of the project. So a `<filetoc>` depended on
+ids which it never named, and nothing re-rendered it when one of them changed.
+The draft had a TODO for this: a listed id which becomes, or stops being, a
+duplicate isn't shown until the outline changes. My last review round rated the
+finding high, because it is a caching bug which the user can see: the list keeps
+a link, or an error, which is no longer true.
 
-I chose this approach over making `<filetoc>` a block element because the block
-form would conflict with how Markdown/CommonMark authors write the tag in a
-paragraph and would change the source shape. The tradeoff is extra placement
-complexity, but it keeps the authored element simple (`<filetoc ref="id">`),
-keeps rendering behavior close to `<xref>`, and makes cleanup explicit by
-treating `cc-filetoc-items` as generated content.
+The fix which follows the draft is to make the file holding the `<filetoc>` a
+dependent of every listed id. The draft said why it left this open: the listed
+ids are known only after the file's commit. We discussed it in the team and
+removed the cause instead. Table 2 now decides each item from the source of the
+file which defines the heading. An id which is valid and used once in that file
+makes a link, and the link names that file. Hydration reads only the `ref`'s
+`IdEntry` and that file's `headings`, so the one dependency on the `ref` heading
+covers every change (requirement 5). The cost is an inconsistency. When another
+file duplicates the id, the item still links, while an `<xref>` to the same id
+shows an error. It is open question 1.
